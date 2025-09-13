@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Garbage Management App</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        body {
+
+            font-family: 'Poppins', sans-serif;
+
+            background-color: #F0FDF4; /* A very light, attractive green */
+
+            color: #1a202c;
+
+        }
+
+        /* Custom modal for messages */
+
+        .modal {
+
+            display: none;
+
+            position: fixed;
+
+            z-index: 1000;
+
+            left: 0;
+
+            top: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            overflow: auto;
+
+            background-color: rgba(0,0,0,0.4);
+
+            justify-content: center;
+
+            align-items: center;
+
+        }
+
+        .modal-content {
+
+            background-color: #fff;
+
+            padding: 2rem;
+
+            border-radius: 1.5rem;
+
+            text-align: center;
+
+            max-width: 90%;
+
+            width: 450px;
+
+            box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+
+        }
+
+
+
+        /* Hide the default checkbox */
+
+        .material-card input[type="checkbox"] {
+
+            display: none;
+
+        }
+
+
+
+        /* Style the card when the checkbox is checked */
+
+        .material-card input[type="checkbox"]:checked + div {
+
+            border-color: #10B981; /* A fresh, vibrant green */
+
+            background-color: #ECFDF5; /* A very light green background */
+
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+            transform: scale(1.03);
+
+        }
+
+
+
+        /* Payment tab styling */
+
+        .payment-tab {
+
+           @apply p-4 rounded-xl text-sm font-medium transition-colors duration-300 cursor-pointer;
+
+            background-color: #E5E7EB; /* Lighter default background */
+
+            color: #374151;
+
+        }
+
+        .payment-tab.active {
+
+           @apply bg-emerald-600 shadow-lg text-white;
+
+        }
+
+    </style>
+
+</head>
+
+<body class="bg-emerald-50 flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+
+
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl p-6 sm:p-10 space-y-8">
+
+        <header class="text-center space-y-2">
+
+            <h1 class="text-4xl font-extrabold text-gray-800 tracking-tight">WasteWise Pickup</h1>
+
+            <p class="text-gray-500 max-w-sm mx-auto">Schedule a responsible and rewarding pickup for your recyclables.</p>
+
+        </header>
+
+       
+
+        <div id="auth-container" class="text-center space-y-2">
+
+            <p id="user-id" class="text-sm text-gray-500 truncate">Please sign in to schedule a pickup.</p>
+
+            <button id="sign-in-btn" class="bg-emerald-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-emerald-700 transition duration-300">Sign In Anonymously</button>
+
+            <button id="sign-out-btn" class="hidden bg-gray-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-600 transition duration-300">Sign Out</button>
+
+        </div>
+
+
+
+        <div id="main-content" class="hidden">
+
+            <section class="space-y-6">
+
+                <form id="pickup-form" class="space-y-6">
+
+                    <div class="space-y-2">
+
+                        <label for="address" class="block text-sm font-semibold text-gray-700">Your Address</label>
+
+                        <input type="text" id="address" name="address" placeholder="e.g., 123 Main Street" required class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-500 focus:ring focus:ring-emerald-500 focus:ring-opacity-50 p-3 transition duration-150 ease-in-out">
+
+                    </div>
+
+
+
+                    <div class="space-y-2">
+
+                        <label class="block text-sm font-semibold text-gray-700">Select Materials</label>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-4">
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="paper" data-price="2.5">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">📄</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">Paper & Cardboard</span>
+
+                                </div>
+
+                            </label>
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="plastic" data-price="5.0">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">♻️</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">Plastic</span>
+
+                                </div>
+
+                            </label>
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="glass" data-price="1.0">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">🍾</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">Glass</span>
+
+                                </div>
+
+                            </label>
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="metal" data-price="8.0">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">🥫</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">Metal</span>
+
+                                </div>
+
+                            </label>
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="ewaste" data-price="15.0">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">💻</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">E-waste</span>
+
+                                </div>
+
+                            </label>
+
+                            <label class="material-card cursor-pointer">
+
+                                <input type="checkbox" name="materials" value="biodegradable" data-price="3.0">
+
+                                <div class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-transparent bg-gray-50 transition-all duration-300 hover:shadow-md hover:border-gray-300">
+
+                                    <span class="text-4xl">🌿</span>
+
+                                    <span class="text-sm font-medium mt-2 text-center">Biodegradable</span>
+
+                                </div>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="bg-emerald-50 p-6 rounded-2xl shadow-inner space-y-4">
+
+                        <div class="flex justify-between items-center text-lg font-bold text-gray-800">
+
+                            <span>Estimated Value</span>
+
+                            <span id="estimated-value" class="text-emerald-500">₹0.00</span>
+
+                        </div>
+
+
+
+                        <h3 class="text-sm font-semibold text-gray-700">Payment Method</h3>
+
+                        <div class="flex p-1 bg-gray-200 rounded-xl shadow-inner">
+
+                            <button type="button" id="card-tab" class="flex-1 payment-tab active">Card</button>
+
+                            <button type="button" id="upi-tab" class="flex-1 payment-tab">UPI</button>
+
+                        </div>
+
+                       
+
+                        <div id="payment-message" class="text-sm text-center font-medium text-gray-600 hidden pt-2"></div>
+
+
+
+                        <div id="card-details" class="space-y-3">
+
+                            <div>
+
+                                <label for="card-number" class="block text-sm font-medium text-gray-700">Card Number</label>
+
+                                <input type="text" id="card-number" name="card-number" placeholder="xxxx-xxxx-xxxx-xxxx" class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-500 focus:ring focus:ring-emerald-500 focus:ring-opacity-50 p-3">
+
+                            </div>
+
+                            <div class="flex space-x-4">
+
+                                <div class="w-1/2">
+
+                                    <label for="exp-date" class="block text-sm font-medium text-gray-700">Exp. Date</label>
+
+                                    <input type="text" id="exp-date" name="exp-date" placeholder="MM/YY" class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-500 focus:ring focus:ring-emerald-500 focus:ring-opacity-50 p-3">
+
+                                </div>
+
+                                <div class="w-1/2">
+
+                                    <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+
+                                    <input type="text" id="cvv" name="cvv" placeholder="123" class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-500 focus:ring focus:ring-emerald-500 focus:ring-opacity-50 p-3">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <div id="upi-details" class="space-y-3 hidden">
+
+                            <div>
+
+                                <label for="upi-id" class="block text-sm font-medium text-gray-700">UPI ID</label>
+
+                                <input type="text" id="upi-id" name="upi-id" placeholder="yourname@upi" class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-500 focus:ring focus:ring-emerald-500 focus:ring-opacity-50 p-3">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-4 px-4 rounded-xl hover:bg-emerald-700 transition duration-300 ease-in-out shadow-lg transform hover:scale-105">Request Pickup</button>
+
+                </form>
+
+            </section>
+
+
+
+            <section class="space-y-4">
+
+                <h2 class="text-2xl font-bold text-gray-800">Your Past Pickups</h2>
+
+                <div id="past-pickups-list" class="space-y-3">
+
+                    <p class="text-gray-500 text-sm italic">Sign in to see your pickup history.</p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="success-modal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="w-16 h-16 mx-auto bg-emerald-100 rounded-full flex items-center justify-center">
+
+                <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+
+            </div>
+
+            <div class="mt-4 text-center">
+
+                <h3 class="text-xl font-bold text-gray-900">Pickup Scheduled!</h3>
+
+                <p class="mt-2 text-sm text-gray-500">Your request has been successfully submitted. Thank you for making a difference!</p>
+
+            </div>
+
+            <div class="mt-6">
+
+                <button id="modal-close" class="inline-flex justify-center rounded-xl border border-transparent bg-emerald-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-emerald-700 transition duration-150 ease-in-out">
+
+                    Done
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script type="module">
+
+        // Import functions from the Firebase SDKs
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+        // MODIFIED: Added signOut to imports
+
+        import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+       
+
+        // --- IMPORTANT ---
+
+        // Replace this with your own Firebase project configuration
+
+        const firebaseConfig = {
+
+            apiKey: "YOUR_API_KEY",
+
+            authDomain: "YOUR_AUTH_DOMAIN",
+
+            projectId: "YOUR_PROJECT_ID",
+
+            storageBucket: "YOUR_STORAGE_BUCKET",
+
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+
+            appId: "YOUR_APP_ID"
+
+        };
+
+
+
+        // Initialize Firebase
+
+        const app = initializeApp(firebaseConfig);
+
+        const auth = getAuth(app);
+
+        const db = getFirestore(app);
+
+       
+
+        let userId = null;
+
+
+
+        // DOM Element selections
+
+        const form = document.getElementById('pickup-form');
+
+        const modal = document.getElementById('success-modal');
+
+        const modalCloseBtn = document.getElementById('modal-close');
+
+        const materialCheckboxes = document.querySelectorAll('input[name="materials"]');
+
+        const estimatedValueSpan = document.getElementById('estimated-value');
+
+        const cardDetails = document.getElementById('card-details');
+
+        const upiDetails = document.getElementById('upi-details');
+
+        const cardTab = document.getElementById('card-tab');
+
+        const upiTab = document.getElementById('upi-tab');
+
+        const paymentMessage = document.getElementById('payment-message');
+
+        const pastPickupsList = document.getElementById('past-pickups-list');
+
+        const userIdDisplay = document.getElementById('user-id');
+
+        const submitButton = document.querySelector('#pickup-form button[type="submit"]');
+
+
+
+        // ADDED: New element selections for auth actions
+
+        const signInBtn = document.getElementById('sign-in-btn');
+
+        const signOutBtn = document.getElementById('sign-out-btn');
+
+        const mainContent = document.getElementById('main-content');
+
+
+
+        function updateEstimatedValue() {
+
+            let totalValue = 0;
+
+            materialCheckboxes.forEach(checkbox => {
+
+                if (checkbox.checked) {
+
+                    totalValue += parseFloat(checkbox.dataset.price) || 0;
+
+                }
+
+            });
+
+            estimatedValueSpan.textContent = `₹${totalValue.toFixed(2)}`;
+
+        }
+
+
+
+        materialCheckboxes.forEach(checkbox => {
+
+            checkbox.addEventListener('change', updateEstimatedValue);
+
+        });
+
+
+
+        // Payment tab logic
+
+        function setActiveTab(tab) {
+
+             const isCard = tab === cardTab;
+
+             cardTab.classList.toggle('active', isCard);
+
+             upiTab.classList.toggle('active', !isCard);
+
+             cardDetails.classList.toggle('hidden', !isCard);
+
+             upiDetails.classList.toggle('hidden', isCard);
+
+             
+
+             cardDetails.querySelectorAll('input').forEach(input => input.required = isCard);
+
+             upiDetails.querySelector('input').required = !isCard;
+
+
+
+             paymentMessage.classList.remove('hidden');
+
+             if(isCard) {
+
+                 paymentMessage.textContent = 'Enter your card details for payment.';
+
+                 submitButton.textContent = 'Pay with Card & Request Pickup';
+
+             } else {
+
+                 paymentMessage.textContent = 'Enter your UPI ID to receive a payment request.';
+
+                 submitButton.textContent = 'Pay with UPI & Request Pickup';
+
+             }
+
+        }
+
+
+
+        cardTab.addEventListener('click', () => setActiveTab(cardTab));
+
+        upiTab.addEventListener('click', () => setActiveTab(upiTab));
+
+
+
+        // Handle form submission and Firestore write
+
+        form.addEventListener('submit', async function(event) {
+
+            event.preventDefault();
+
+
+
+            if (!userId) {
+
+                alert("User not authenticated. Please wait a moment and try again.");
+
+                return;
+
+            }
+
+
+
+            const address = document.getElementById('address').value;
+
+            const selectedMaterials = Array.from(materialCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+
+            const totalValue = parseFloat(estimatedValueSpan.textContent.replace('₹', ''));
+
+            const selectedPaymentMethod = cardTab.classList.contains('active') ? 'card' : 'upi';
+
+           
+
+            if (selectedMaterials.length === 0) {
+
+                alert("Please select at least one material to recycle.");
+
+                return;
+
+            }
+
+
+
+            const pickupData = {
+
+                userId,
+
+                address,
+
+                materials: selectedMaterials,
+
+                estimatedValue: totalValue,
+
+                paymentMethod: selectedPaymentMethod,
+
+                timestamp: new Date().toISOString()
+
+            };
+
+
+
+            try {
+
+                const pickupsColRef = collection(db, `pickup_requests/${userId}/requests`);
+
+                await addDoc(pickupsColRef, pickupData);
+
+               
+
+                console.log("Pickup request saved successfully!");
+
+                modal.style.display = 'flex';
+
+                form.reset();
+
+                updateEstimatedValue();
+
+               
+
+                setActiveTab(cardTab);
+
+                paymentMessage.classList.add('hidden');
+
+                submitButton.textContent = 'Request Pickup';
+
+            } catch (e) {
+
+                console.error("Error adding document: ", e);
+
+                alert("There was an error submitting your request. Please try again.");
+
+            }
+
+        });
+
+
+
+        // Handle modal close
+
+        modalCloseBtn.addEventListener('click', () => {
+
+            modal.style.display = 'none';
+
+        });
+
+        window.addEventListener('click', (event) => {
+
+            if (event.target == modal) {
+
+                modal.style.display = 'none';
+
+            }
+
+        });
+
+
+
+        // Function to listen for real-time updates from Firestore
+
+        function listenForPickups() {
+
+            if (!userId) {
+
+                console.error("User not authenticated. Cannot listen for pickups.");
+
+                return;
+
+            }
+
+            try {
+
+                const pickupsColRef = collection(db, `pickup_requests/${userId}/requests`);
+
+                const q = query(pickupsColRef, orderBy("timestamp", "desc"));
+
+               
+
+                onSnapshot(q, (querySnapshot) => {
+
+                    const pickups = [];
+
+                    querySnapshot.forEach((doc) => {
+
+                        pickups.push(doc.data());
+
+                    });
+
+                    renderPickups(pickups);
+
+                });
+
+            } catch (e) {
+
+                console.error("Error setting up listener: ", e);
+
+            }
+
+        }
+
+
+
+        // Function to render the pickups on the page
+
+        function renderPickups(pickups) {
+
+            pastPickupsList.innerHTML = '';
+
+            if (pickups.length === 0) {
+
+                pastPickupsList.innerHTML = '<p class="text-gray-500 text-sm italic">No past pickups found. Request one to see it here!</p>';
+
+                return;
+
+            }
+
+            pickups.forEach(pickup => {
+
+                const pickupElement = document.createElement('div');
+
+                pickupElement.className = 'bg-gray-100 p-4 rounded-xl shadow-inner';
+
+                const materialsText = pickup.materials.map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(', ');
+
+                const formattedDate = new Date(pickup.timestamp).toLocaleString();
+
+                pickupElement.innerHTML = `
+
+                    <div class="flex justify-between items-start">
+
+                         <h4 class="font-bold text-gray-800">${materialsText}</h4>
+
+                         <span class="font-bold text-emerald-600">₹${pickup.estimatedValue.toFixed(2)}</span>
+
+                    </div>
+
+                    <p class="text-sm text-gray-600 mt-1">${pickup.address}</p>
+
+                    <p class="text-xs text-gray-500 italic mt-2">Requested on ${formattedDate}</p>
+
+                `;
+
+                pastPickupsList.appendChild(pickupElement);
+
+            });
+
+        }
+
+
+
+        // ADDED: Event Listeners for new Sign In and Sign Out buttons
+
+        signInBtn.addEventListener('click', async () => {
+
+            try {
+
+                await signInAnonymously(auth);
+
+                console.log("Signed in anonymously.");
+
+            } catch (error) {
+
+                console.error("Authentication error:", error);
+
+                userIdDisplay.textContent = "Authentication failed. Please try again.";
+
+            }
+
+        });
+
+
+
+        signOutBtn.addEventListener('click', async () => {
+
+            try {
+
+                await signOut(auth);
+
+                console.log("Signed out.");
+
+            } catch (error) {
+
+                console.error("Sign out error:", error);
+
+            }
+
+        });
+
+
+
+        // MODIFIED: Reworked Authentication and Initialization logic
+
+        onAuthStateChanged(auth, (user) => {
+
+            if (user) {
+
+                // User is signed in
+
+                userId = user.uid;
+
+                userIdDisplay.textContent = `User ID: ${userId}`;
+
+               
+
+                mainContent.classList.remove('hidden');
+
+                signInBtn.classList.add('hidden');
+
+                signOutBtn.classList.remove('hidden');
+
+               
+
+                listenForPickups();
+
+                console.log("Authenticated with user ID:", userId);
+
+            } else {
+
+                // User is signed out
+
+                userId = null;
+
+                userIdDisplay.textContent = 'Please sign in to schedule a pickup.';
+
+               
+
+                mainContent.classList.add('hidden');
+
+                signInBtn.classList.remove('hidden');
+
+                signOutBtn.classList.add('hidden');
+
+               
+
+                pastPickupsList.innerHTML = '<p class="text-gray-500 text-sm italic">Sign in to see your pickup history.</p>';
+
+            }
+
+        });
+
+       
+
+        // Set initial state of payment inputs
+
+        setActiveTab(cardTab);
+
+        paymentMessage.classList.add('hidden');
+
+        submitButton.textContent = 'Request Pickup';
+
+
+
+    </script>
+
+</body>
+
+</html>
